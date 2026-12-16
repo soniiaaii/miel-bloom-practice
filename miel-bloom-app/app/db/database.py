@@ -14,3 +14,11 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 # базовый класс - от которого будут наследоваться все модели таблиц
 Base = declarative_base()
+
+def get_db():
+    """Открывает сессию БД для запроса и обязательно закрывает её после ответа."""
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()

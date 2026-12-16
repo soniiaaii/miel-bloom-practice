@@ -4,18 +4,29 @@ from fastapi.responses import FileResponse
 from sqlalchemy import text
 
 from app.core.config import APP_TITLE
+from app.core.exceptions import register_exception_handlers
 from app.db.database import engine
+from app.routers import categories, orders, products
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # при старте проверяем, что бд отвечает
     with engine.connect() as connection:
         connection.execute(text("SELECT 1"))
-    print("Подключение к БД SQLite установлено")
+    print("Подключение к базе данных SQLite установлено")
     yield
 
-# создаем пустой сервер FastApi
+
 app = FastAPI(title=APP_TITLE, lifespan=lifespan)
+
+# Подключаем единый формат ошибок
+register_exception_handlers(app)
+
+# Подключаем CRUD-маршруты
+app.include_router(categories.router)
+app.include_router(products.router)
+app.include_router(orders.router)
+
 
 @app.get("/")
 def index():
