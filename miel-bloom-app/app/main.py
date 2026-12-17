@@ -6,7 +6,7 @@ from sqlalchemy import text
 from app.core.config import APP_TITLE
 from app.core.exceptions import register_exception_handlers
 from app.db.database import engine
-from app.routers import categories, orders, products
+from app.routers import categories, orders, products, reports
 
 
 @asynccontextmanager
@@ -26,6 +26,7 @@ register_exception_handlers(app)
 app.include_router(categories.router)
 app.include_router(products.router)
 app.include_router(orders.router)
+app.include_router(reports.router)
 
 
 @app.get("/")

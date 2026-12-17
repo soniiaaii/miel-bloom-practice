@@ -41,3 +41,20 @@ def delete_product(db: Session, product_id: int):
             "Нельзя удалить товар, который присутствует в заказах. Обнулите его остаток.",
         )
     product_repo.delete(db, product)
+
+def quiz_products(
+    db: Session,
+    occasion: str | None = None,
+    category_id: int | None = None,
+    min_price: int | None = None,
+    max_price: int | None = None,
+):
+    if min_price is not None and max_price is not None and min_price > max_price:
+        raise AppException(400, "Минимальная цена не может быть больше максимальной")
+    return product_repo.quiz_filter(
+        db,
+        occasion=occasion,
+        category_id=category_id,
+        min_price=min_price,
+        max_price=max_price,
+    )

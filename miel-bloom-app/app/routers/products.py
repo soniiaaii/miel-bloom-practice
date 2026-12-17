@@ -17,6 +17,22 @@ def list_products(
 ):
     return product_service.get_products(db, category_id=category_id, size=size, in_stock=in_stock)
 
+@router.get("/quiz", response_model=list[ProductOut])
+def quiz_products(
+    occasion: Optional[str] = None,
+    category_id: Optional[int] = None,
+    min_price: Optional[int] = None,
+    max_price: Optional[int] = None,
+    db: Session = Depends(get_db),
+):
+    return product_service.quiz_products(
+        db,
+        occasion=occasion,
+        category_id=category_id,
+        min_price=min_price,
+        max_price=max_price,
+    )
+
 
 @router.get("/{product_id}", response_model=ProductOut)
 def get_product(product_id: int, db: Session = Depends(get_db)):

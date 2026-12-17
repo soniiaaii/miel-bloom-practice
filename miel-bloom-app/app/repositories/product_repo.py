@@ -48,3 +48,22 @@ def update(db: Session, product: Product, data: dict) -> Product:
 def delete(db: Session, product: Product) -> None:
     db.delete(product)
     db.commit()
+
+def quiz_filter(
+    db: Session,
+    occasion: str | None = None,
+    category_id: int | None = None,
+    min_price: int | None = None,
+    max_price: int | None = None,
+) -> list[Product]:
+    # Подборщик показывает только товары, которые есть в наличии (stock > 0)
+    query = db.query(Product).filter(Product.stock > 0)
+    if category_id is not None:
+        query = query.filter(Product.category_id == category_id)
+    if min_price is not None:
+        query = query.filter(Product.price >= min_price)
+    if max_price is not None:
+        query = query.filter(Product.price <= max_price)
+    if occasion is not None and occasion.strip():
+        query = query.filter(Product.occasion.ilike(f"%{occasion.strip()}%"))
+    return query.all()
