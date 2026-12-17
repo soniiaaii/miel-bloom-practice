@@ -6,8 +6,9 @@ from app.db.database import get_db
 from app.schemas.order import OrderStatusType
 from app.schemas.report import SalesReportOut, StockReportOut
 from app.services import report_service
+from app.core.security import require_admin
 
-router = APIRouter(prefix="/api/reports", tags=["Reports"])
+router = APIRouter(prefix="/api/reports", tags=["Reports"], dependencies=[Depends(require_admin)])
 
 
 @router.get("/sales", response_model=SalesReportOut)

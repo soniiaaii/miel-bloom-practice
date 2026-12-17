@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.db.database import get_db
 from app.schemas.product import ProductCreate, ProductOut, ProductUpdate, SizeType
 from app.services import product_service
+from app.core.security import require_admin
 
 router = APIRouter(prefix="/api/products", tags=["Products"])
 
@@ -40,16 +41,16 @@ def get_product(product_id: int, db: Session = Depends(get_db)):
 
 
 @router.post("", response_model=ProductOut, status_code=201)
-def create_product(data: ProductCreate, db: Session = Depends(get_db)):
+def create_product(data: ProductCreate, db: Session = Depends(get_db), _: str = Depends(require_admin)):
     return product_service.create_product(db, data)
 
 
 @router.put("/{product_id}", response_model=ProductOut)
-def update_product(product_id: int, data: ProductUpdate, db: Session = Depends(get_db)):
+def update_product(product_id: int, data: ProductUpdate, db: Session = Depends(get_db), _: str = Depends(require_admin)):
     return product_service.update_product(db, product_id, data)
 
 
 @router.delete("/{product_id}", status_code=204)
-def delete_product(product_id: int, db: Session = Depends(get_db)):
+def delete_product(product_id: int, db: Session = Depends(get_db), _: str = Depends(require_admin)):
     product_service.delete_product(db, product_id)
     return Response(status_code=204)

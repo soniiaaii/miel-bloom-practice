@@ -1,1 +1,697 @@
-<!-- Заглушка панели мастера -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Miel &amp; Bloom — Панель мастера</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FBF8F3;
+      --soft: #F3ECE3;
+      --card: #FFFFFF;
+      --text: #362A26;
+      --muted: #7A6B65;
+      --rose: #BA6B72;
+      --rose-soft: #F7E5E7;
+      --sage: #5F7A67;
+      --sage-soft: #E5EDE7;
+      --border: #E8DDD2;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Manrope', sans-serif;
+      padding: 24px 16px 64px;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1040px; margin: 0 auto; }
+    h1, h2, h3 { font-family: 'Cormorant Garamond', serif; font-weight: 600; }
+    h1 { font-size: 2.2rem; margin-bottom: 4px; }
+    h2 { font-size: 1.65rem; margin-bottom: 14px; }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Вкладки */
+    .tabs-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+    .tab-btn {
+      padding: 10px 20px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .tab-btn.active {
+      background: var(--sage);
+      border-color: var(--sage);
+      color: #FFF;
+    }
+    .tab-section { display: none; }
+    .tab-section.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(54, 42, 38, 0.05);
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      background: #FFF;
+      color: var(--text);
+    }
+    .field { margin-bottom: 14px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: none;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--text); color: #FFF; }
+    .btn-primary:hover { background: var(--rose); }
+    .btn-sage { background: var(--sage); color: #FFF; }
+    .btn-sage:hover { background: #4e6655; }
+    .btn-soft { background: var(--soft); color: var(--text); border: 1px solid var(--border); }
+    .btn-soft:hover { border-color: var(--rose); }
+    .btn-edit {
+      background: var(--soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+    .btn-edit:hover { background: var(--rose-soft); border-color: var(--rose); }
+    .btn-danger { background: var(--rose-soft); color: var(--rose); padding: 7px 12px; font-size: 12px; }
+
+    .status-box {
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      margin-top: 12px;
+      display: none;
+    }
+    .status-ok { display: block; background: var(--sage-soft); color: var(--sage); }
+    .status-err { display: block; background: var(--rose-soft); color: var(--rose); }
+
+    .occasions-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .occ-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-transform: none;
+      letter-spacing: 0;
+      font-weight: 500;
+      color: var(--text);
+      margin: 0;
+    }
+    .occ-chip input { width: auto; accent-color: var(--rose); }
+
+    /* Список товаров */
+    .item-row {
+      display: grid;
+      grid-template-columns: 64px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-thumb {
+      width: 64px;
+      height: 76px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--soft);
+    }
+    .item-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .mini-price { width: 86px; padding: 7px 8px; font-size: 13px; }
+    .stock-stepper {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--bg);
+      padding: 2px 6px;
+      gap: 6px;
+    }
+    .step-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: none;
+      background: #FFF;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .step-btn:hover { background: var(--rose-soft); }
+    .stock-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .in-stock { background: var(--sage-soft); color: var(--sage); }
+    .out-stock { background: var(--soft); color: var(--muted); }
+    .toggle-pill {
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+    }
+    .hint { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+    /* Таблицы */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td {
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: middle;
+    }
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    /* Карточки KPI в отчётах */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin: 16px 0;
+    }
+    .kpi-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .kpi-card span { font-size: 12px; color: var(--muted); font-weight: 600; display: block; }
+    .kpi-card strong { font-family: 'Cormorant Garamond', serif; font-size: 2rem; color: var(--text); }
+
+    /* Модальное окно */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(54, 42, 38, 0.5);
+      backdrop-filter: blur(5px);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.22);
+    }
+    .modal-head {
+      padding: 16px 22px;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--soft);
+      border: none;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .modal-body { padding: 20px 22px; overflow-y: auto; flex: 1; }
+    .modal-foot {
+      padding: 14px 22px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (max-width: 760px) {
+      .grid-2, .grid-3, .grid-4, .kpi-grid { grid-template-columns: 1fr; }
+      .item-row { grid-template-columns: 56px 1fr; }
+      .item-controls { grid-column: 1 / -1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div>
+        <h1>Miel &amp; Bloom · Панель мастера</h1>
+        <span class="hint">Управление каталогом, заказами и аналитикой мастерской (SQLite + FastAPI)</span>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <a href="/" class="btn btn-soft">← Вернуться на витрину</a>
+        <button id="logoutBtn" class="btn btn-soft" type="button" style="display:none;">Выйти</button>
+      </div>
+    </div>
+
+    <!-- Экран входа для мастера -->
+    <div class="card" id="authCard" style="max-width:480px; margin:40px auto;">
+      <h2>Вход в панель мастера</h2>
+      <p class="hint" style="margin-bottom:16px;">Доступ к редактированию каталога, заказам и отчётам закрыт паролем.</p>
+      <form id="loginForm">
+        <div class="field">
+          <label>Логин</label>
+          <input type="text" id="loginInput" placeholder="sofi" required />
+        </div>
+        <div class="field">
+          <label>Пароль</label>
+          <input type="password" id="passwordInput" placeholder="••••••••" required />
+        </div>
+        <button class="btn btn-primary" type="submit" style="width:100%;">Войти</button>
+        <div id="authStatus" class="status-box"></div>
+      </form>
+    </div>
+
+    <!-- Защищённая панель мастера -->
+    <div id="adminPanel" style="display:none;">
+      <div class="tabs-bar">
+        <button class="tab-btn active" data-tab="productsTab" type="button">Товары и остатки</button>
+        <button class="tab-btn" data-tab="categoriesTab" type="button">Категории</button>
+        <button class="tab-btn" data-tab="ordersTab" type="button">Заказы</button>
+        <button class="tab-btn" data-tab="reportsTab" type="button">Отчёты и CSV</button>
+      </div>
+
+      <!-- ВКЛАДКА 1: ТОВАРЫ -->
+      <section class="tab-section active" id="productsTab">
+        <div class="card">
+          <h2>Добавить новую работу</h2>
+          <form id="createProductForm">
+            <div class="grid-2">
+              <div class="field">
+                <label>Название композиции *</label>
+                <input type="text" id="newTitle" placeholder="Например: Букет пионовидных роз" required />
+              </div>
+              <div class="field">
+                <label>Путь к фото (/static/img/... или URL)</label>
+                <input type="text" id="newImageUrl" placeholder="/static/img/bouquet1.png" />
+              </div>
+            </div>
+
+            <div class="grid-4">
+              <div class="field">
+                <label>Категория *</label>
+                <select id="newCategory" required></select>
+              </div>
+              <div class="field">
+                <label>Размер (XXS – XL) *</label>
+                <select id="newSize">
+                  <option value="XXS">XXS · 8–12 см</option>
+                  <option value="XS">XS · 14–18 см</option>
+                  <option value="S" selected>S · 19–23 см</option>
+                  <option value="M">M · 24–30 см</option>
+                  <option value="L">L · 31–38 см</option>
+                  <option value="XL">XL · от 40 см</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Цена (₽) *</label>
+                <input type="number" id="newPrice" min="1" placeholder="1300" required />
+              </div>
+              <div class="field">
+                <label>Остаток (шт.) *</label>
+                <input type="number" id="newStock" min="0" value="1" required />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label>Состав / материалы</label>
+                <input type="text" id="newMaterial" placeholder="Мыльные цветы, гипсовое кашпо" />
+              </div>
+              <div class="field">
+                <label>Кому подойдёт (для квиза)</label>
+                <div class="occasions-wrap" id="newOccasions">
+                  <label class="occ-chip"><input type="checkbox" value="mom" checked /> Маме</label>
+                  <label class="occ-chip"><input type="checkbox" value="woman" checked /> Любимой</label>
+                  <label class="occ-chip"><input type="checkbox" value="friend" /> Подруге</label>
+                  <label class="occ-chip"><input type="checkbox" value="colleague" /> Коллеге</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Описание</label>
+              <textarea id="newDesc" rows="2" placeholder="Короткое тёплое описание композиции..."></textarea>
+            </div>
+
+            <div class="field">
+              <label class="occ-chip" style="width:fit-content;">
+                <input type="checkbox" id="newIsNew" checked /> Отметить бейджем «Новинка»
+              </label>
+            </div>
+
+            <button class="btn btn-primary" type="submit">Добавить в каталог</button>
+            <div id="createProductStatus" class="status-box"></div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+            <div>
+              <h2 style="margin-bottom:2px;">Текущие товары и остатки (<span id="itemsCount">0</span>)</h2>
+              <p class="hint">Кнопки +/−, «Новинка» и «Сохранить цену» сразу обновляют базу данных</p>
+            </div>
+          </div>
+          <div id="productsListStatus" class="status-box" style="margin-bottom:10px;"></div>
+          <div id="itemsList"></div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 2: КАТЕГОРИИ -->
+      <section class="tab-section" id="categoriesTab">
+        <div class="card">
+          <h2>Добавить категорию</h2>
+          <form id="createCategoryForm" class="grid-3" style="align-items:end;">
+            <div>
+              <label>Название категории *</label>
+              <input type="text" id="catName" placeholder="Например: Новогодние наборы" required />
+            </div>
+            <div>
+              <label>Системный код (slug) *</label>
+              <input type="text" id="catSlug" placeholder="Например: new-year" required />
+            </div>
+            <div>
+              <button class="btn btn-primary" type="submit" style="width:100%;">Создать категорию</button>
+            </div>
+          </form>
+          <div id="categoryStatus" class="status-box"></div>
+        </div>
+
+        <div class="card">
+          <h2>Список категорий</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Системный код (slug)</th>
+                  <th>Название</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody id="categoriesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 3: ЗАКАЗЫ -->
+      <section class="tab-section" id="ordersTab">
+        <div class="card">
+          <h2>Фильтр заказов</h2>
+          <div class="grid-4" style="align-items:end;">
+            <div>
+              <label>Статус</label>
+              <select id="orderFilterStatus">
+                <option value="">Все статусы</option>
+                <option value="Новый">Новый</option>
+                <option value="Подтверждён">Подтверждён</option>
+                <option value="Отправлен">Отправлен</option>
+                <option value="Выполнен">Выполнен</option>
+                <option value="Отменён">Отменён</option>
+              </select>
+            </div>
+            <div>
+              <label>Дата с</label>
+              <input type="date" id="orderDateFrom" />
+            </div>
+            <div>
+              <label>Дата по</label>
+              <input type="date" id="orderDateTo" />
+            </div>
+            <div>
+              <button class="btn btn-sage" id="loadOrdersBtn" type="button" style="width:100%;">Показать заказы</button>
+            </div>
+          </div>
+          <div id="ordersStatusBox" class="status-box"></div>
+        </div>
+
+        <div class="card">
+          <h2>Список заказов</h2>
+          <p class="hint" style="margin-bottom:12px;">При переводе в статус «Отменён» букеты автоматически возвращаются на склад. Удалять можно только отменённые заказы.</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>№</th>
+                  <th>Дата</th>
+                  <th>Покупатель</th>
+                  <th>Доставка</th>
+                  <th>Сумма</th>
+                  <th>Статус и комментарий</th>
+                  <th>Действия</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ВКЛАДКА 4: ОТЧЁТЫ И CSV -->
+      <section class="tab-section" id="reportsTab">
+        <!-- Отчёт 1 -->
+        <div class="card">
+          <h2>Отчёт №1. Продажи и выручка за период</h2>
+          <div class="grid-4" style="align-items:end;">
+            <div>
+              <label>Период с</label>
+              <input type="date" id="salesDateFrom" />
+            </div>
+            <div>
+              <label>Период по</label>
+              <input type="date" id="salesDateTo" />
+            </div>
+            <div>
+              <label>Статус</label>
+              <select id="salesStatus">
+                <option value="">Все статусы</option>
+                <option value="Новый">Новый</option>
+                <option value="Подтверждён">Подтверждён</option>
+                <option value="Отправлен">Отправлен</option>
+                <option value="Выполнен">Выполнен</option>
+                <option value="Отменён">Отменён</option>
+              </select>
+            </div>
+            <div>
+              <label>Способ доставки</label>
+              <select id="salesDelivery">
+                <option value="">Все способы</option>
+                <option value="Самовывоз">Самовывоз</option>
+                <option value="Яндекс курьер">Яндекс курьер</option>
+                <option value="Яндекс Доставка">Яндекс Доставка</option>
+                <option value="СДЭК">СДЭК</option>
+                <option value="Безопасная сделка">Безопасная сделка</option>
+              </select>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
+            <button class="btn btn-sage" id="buildSalesReportBtn" type="button">Построить отчёт</button>
+            <button class="btn btn-soft" id="exportSalesCsvBtn" type="button">⬇ Скачать CSV (Excel)</button>
+          </div>
+          <div id="salesReportError" class="status-box"></div>
+
+          <div id="salesReportResult" style="display:none;">
+            <div class="kpi-grid">
+              <div class="kpi-card"><span>Количество заказов</span><strong id="kpiOrdersCount">0</strong></div>
+              <div class="kpi-card"><span>Общая выручка</span><strong id="kpiRevenue">0 ₽</strong></div>
+              <div class="kpi-card"><span>Средний чек</span><strong id="kpiAvgCheck">0 ₽</strong></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Способ доставки</th><th>Заказов</th><th>Сумма</th></tr>
+                </thead>
+                <tbody id="salesDeliveryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Отчёт 2 -->
+        <div class="card">
+          <h2>Отчёт №2. Состояние склада и популярность товаров</h2>
+          <div class="grid-3" style="align-items:end;">
+            <div>
+              <label>Категория</label>
+              <select id="stockReportCategory">
+                <option value="">Все категории</option>
+              </select>
+            </div>
+            <div>
+              <label>Остаток на складе</label>
+              <select id="stockReportLevel">
+                <option value="all">Все товары</option>
+                <option value="low">Мало (1 шт.)</option>
+                <option value="out">Нет в наличии (0 шт.)</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-sage" id="buildStockReportBtn" type="button">Построить отчёт</button>
+              <button class="btn btn-soft" id="exportStockCsvBtn" type="button">⬇ Скачать CSV</button>
+            </div>
+          </div>
+
+          <div id="stockReportResult" style="display:none;">
+            <div class="kpi-grid" style="grid-template-columns: 1fr 1fr;">
+              <div class="kpi-card"><span>Всего единиц в наличии</span><strong id="kpiTotalUnits">0 шт.</strong></div>
+              <div class="kpi-card"><span>Стоимость текущих остатков</span><strong id="kpiStockValue">0 ₽</strong></div>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Товар</th><th>Категория</th><th>Цена</th><th>Остаток</th><th>Стоимость остатка</th><th>Продано</th></tr>
+                </thead>
+                <tbody id="stockReportBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Модальное окно редактирования товара -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Редактировать работу</h3>
+        <button class="close-btn" id="closeEditModalBtn" type="button">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <div class="field"><label>Название</label><input type="text" id="editTitle" /></div>
+          <div class="field"><label>Путь к фото (/static/img/...)</label><input type="text" id="editImageUrl" /></div>
+        </div>
+        <div class="grid-4">
+          <div class="field"><label>Категория</label><select id="editCategory"></select></div>
+          <div class="field">
+            <label>Размер</label>
+            <select id="editSize">
+              <option value="XXS">XXS</option><option value="XS">XS</option><option value="S">S</option>
+              <option value="M">M</option><option value="L">L</option><option value="XL">XL</option>
+            </select>
+          </div>
+          <div class="field"><label>Цена (₽)</label><input type="number" id="editPrice" min="1" /></div>
+          <div class="field"><label>Остаток (шт.)</label><input type="number" id="editStock" min="0" /></div>
+        </div>
+        <div class="field"><label>Состав / материалы</label><input type="text" id="editMaterial" /></div>
+        <div class="field">
+          <label>Кому подойдёт (для квиза)</label>
+          <div class="occasions-wrap" id="editOccasions">
+            <label class="occ-chip"><input type="checkbox" value="mom" /> Маме</label>
+            <label class="occ-chip"><input type="checkbox" value="woman" /> Любимой</label>
+            <label class="occ-chip"><input type="checkbox" value="friend" /> Подруге</label>
+            <label class="occ-chip"><input type="checkbox" value="colleague" /> Коллеге</label>
+          </div>
+        </div>
+        <div class="field"><label>Описание</label><textarea id="editDesc" rows="3"></textarea></div>
+        <label class="occ-chip" style="width:fit-content;"><input type="checkbox" id="editIsNew" /> Бейдж «Новинка»</label>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-soft" id="cancelEditBtn" type="button">Отмена</button>
+        <button class="btn btn-primary" id="saveEditBtn" type="button">Сохранить изменения</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модальное окно состава заказа -->
+  <div class="modal-backdrop" id="orderDetailModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="orderModalTitle">Состав заказа</h3>
+        <button class="close-btn" id="closeOrderModalBtn" type="button">✕</button>
+      </div>
+      <div class="modal-body" id="orderModalBody"></div>
+    </div>
+  </div>
+
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>
