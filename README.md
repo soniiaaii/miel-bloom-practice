@@ -25,6 +25,7 @@ pip install -r requirements.txt
 alembic upgrade head
 python -m app.db.seed
 uvicorn app.main:app --reload
+```
 
 ## После запуска доступны
 - **Витрина:** http://127.0.0.1:8000/
